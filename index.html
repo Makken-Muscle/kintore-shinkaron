@@ -52,6 +52,12 @@
       #intro .i-check input{width:17px;height:17px;accent-color:var(--i-red);}
       #intro .i-start{display:inline-block;border:none;cursor:pointer;background:linear-gradient(180deg,#F05C3D,#B9331A);border-bottom:3px solid #7C1F0C;color:#fff;font-family:inherit;font-weight:900;font-size:15px;letter-spacing:1px;padding:14px 34px;border-radius:6px;box-shadow:0 4px 14px rgba(240,92,61,.34);}
       #intro .i-start:active{transform:translateY(2px);border-bottom-width:1px;}
+      #intro .i-choice{display:flex;flex-direction:column;align-items:center;gap:10px;margin:20px 0 4px;}
+      #intro .i-choice .i-start{width:100%;max-width:340px;}
+      #intro .i-guide{width:100%;max-width:340px;background:var(--i-panel2);border:1px solid var(--i-line);border-radius:6px;color:var(--i-ink);font-family:inherit;font-weight:800;font-size:14px;padding:12px 20px;cursor:pointer;}
+      #intro .i-guide:hover{border-color:var(--i-red);}
+      #intro .i-choice .i-check{margin:4px 0 0;}
+      #intro .i-more[hidden]{display:none;}
       @media (max-width:520px){#intro .i-feats{grid-template-columns:1fr;}#intro h1{font-size:22px;}}
     </style>
   </head>
@@ -64,6 +70,15 @@
           <h1><span class="i-mark">筋トレ進化論</span> — 記録するとキャラが育つ<br />無料トレーニングログ</h1>
           <p class="i-lead">その日のトレーニングを記録するだけで、あなたの分身キャラが少しずつ進化。持ち上げた総重量は「軽トラ何台分」に換算され、努力が目に見えて積み上がっていきます。登録不要・完全無料・データは端末内に保存。</p>
         </div>
+
+        <div class="i-choice">
+          <button type="button" class="i-start" data-intro-start>アプリを始める ▶</button>
+          <button type="button" class="i-guide" id="intro-guide" aria-expanded="false" aria-controls="intro-more">使い方・機能を見る ▼</button>
+          <label class="i-check"><input type="checkbox" id="intro-hide-check" />次回からこの画面を表示しない</label>
+        </div>
+
+        <!-- 詳しい説明（クローラー・審査向けにHTMLには常に存在。表示は「使い方・機能を見る」で展開） -->
+        <div class="i-more" id="intro-more" hidden>
 
         <section>
           <h2>このアプリでできること</h2>
@@ -120,8 +135,8 @@
         </section>
 
         <div class="i-cta">
-          <label class="i-check"><input type="checkbox" id="intro-hide-check" />次回から表示しない</label>
-          <button type="button" class="i-start" id="intro-start">アプリを始める ▼</button>
+          <button type="button" class="i-start" data-intro-start>アプリを始める ▶</button>
+        </div>
         </div>
       </div>
     </div>
@@ -135,14 +150,23 @@
         var KEY = 'kintore-intro-hidden';
         var el = document.getElementById('intro');
         if (!el) return;
-        // 再訪でフラグが立っていれば、描画前に非表示（チラつき防止）
+        // 再訪でフラグが立っている、または /?tab=plan のようにタブ指定で来た場合は描画前に非表示（チラつき防止）
+        if (new URLSearchParams(location.search).get('tab')) el.style.display = 'none';
         try { if (localStorage.getItem(KEY) === '1') el.style.display = 'none'; } catch (e) {}
-        var btn = document.getElementById('intro-start');
         var chk = document.getElementById('intro-hide-check');
-        if (btn) btn.addEventListener('click', function () {
-          try { if (chk && chk.checked) localStorage.setItem(KEY, '1'); } catch (e) {}
-          el.style.display = 'none';
-          window.scrollTo(0, 0);
+        var more = document.getElementById('intro-more');
+        var guide = document.getElementById('intro-guide');
+        if (guide && more) guide.addEventListener('click', function () {
+          more.hidden = !more.hidden;
+          guide.setAttribute('aria-expanded', String(!more.hidden));
+          guide.textContent = more.hidden ? '使い方・機能を見る ▼' : '使い方・機能を閉じる ▲';
+        });
+        Array.prototype.forEach.call(el.querySelectorAll('[data-intro-start]'), function (btn) {
+          btn.addEventListener('click', function () {
+            try { if (chk && chk.checked) localStorage.setItem(KEY, '1'); } catch (e) {}
+            el.style.display = 'none';
+            window.scrollTo(0, 0);
+          });
         });
       })();
     </script>

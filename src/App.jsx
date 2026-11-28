@@ -160,6 +160,8 @@ const CHARA_QUOTES = {
   ],
 };
 
+const TAB_IDS = ["log", "chara", "truck", "plan", "columns", "settings"];
+
 // コラム一覧（本体は public/ 内の静的HTML。ここはアプリ内の導線用）
 const ARTICLES = [
   { href: "/guide.html", tag: { ja: "アプリの使い方", en: "How to use" }, title: { ja: "筋トレ進化論の使い方ガイド", en: "Muscle Evolution — User Guide" }, summary: { ja: "記録・進化・軽トラ換算・HPS計画まで全機能を解説。", en: "A full walkthrough of every feature of the app." } },
@@ -900,7 +902,11 @@ const primaryBtn = (disabled) => ({
 
 // ============ メイン ============
 export default function App() {
-  const [tab, setTab] = useState("log");
+  // コラム等から /?tab=plan のように直接タブを開けるようにする
+  const [tab, setTab] = useState(() => {
+    const t = new URLSearchParams(window.location.search).get("tab");
+    return TAB_IDS.includes(t) ? t : "log";
+  });
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState({ logs: [], goal: null, titles: [], goalHistory: [], plan: null, vehicle: { type: "truck", resetBase: 0 }, customExercises: [], lang: detectLang(), appearance: { accessory: "none", aura: "none" } });
   const [celebration, setCelebration] = useState(null);
